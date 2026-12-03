@@ -36,6 +36,9 @@ jobs:
       - name: Install project + dev dependencies
         run: uv sync --group dev
 
+      - name: Check that each CLAUDE.md is a symlink to AGENTS.md
+        run: for f in $(git ls-files '*CLAUDE.md'); do test "$(readlink "$f")" = AGENTS.md; done
+
       - name: Lint (ruff check)
         run: uv run ruff check src tests
 

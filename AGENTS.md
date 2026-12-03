@@ -1,0 +1,29 @@
+# aws-config-generator
+
+`aws-config-gen` is a command-line tool that writes AWS CLI SSO profiles into `~/.aws/config`. It reads the cached SSO token from `~/.aws/sso/cache/`, lists every account and role through the AWS Identity Center portal API, and names each profile from a generator config (`~/.config/aws-config-gen/overrides.json` by default). It writes the profiles between two marker lines and keeps all text outside the markers. `README.md` describes the options, the generator config schema, the naming rules, and the release steps.
+
+`CLAUDE.md` is a symlink to this file. Edit `AGENTS.md` only. CI fails when a `CLAUDE.md` is not a symlink to `AGENTS.md`.
+
+## Commands
+
+    uv sync --group dev                                          # install pytest, pytest-cov, and ruff
+    uv run ruff check src tests                                  # lint
+    uv run ruff format --check src tests                         # format check (drop --check to format)
+    uv run pytest --cov=aws_config_gen --cov-report=term-missing # tests
+
+CI (`.github/workflows/ci.yml`) runs the same four commands on Python 3.14 and 3.14t (free-threaded).
+
+## Layout
+
+- `src/aws_config_gen/`: `cli.py` (arguments, exit codes, error messages), `sso_token.py` (token cache reader), `sso_client.py` (portal API client with pagination), `discovery.py` (accounts and roles, skip list), `naming.py` (generator config loader and profile names), `config_writer.py` (rendering, marker merge, atomic write), `types.py` (dataclasses).
+- `tests/`: one test file per module, plus `test_integration.py`, which runs `cli()` against a mocked portal API.
+- `examples/`: a sample generator config and the `~/.aws/config` that it produces.
+
+## Rules
+
+- Do not run `aws-config-gen` without `--dry-run` or `--config <temporary file>`. Without them it rewrites the real `~/.aws/config`. Any run also calls the AWS portal API with the cached SSO token.
+- Do not change `BEGIN_MARKER` or `END_MARKER` in `config_writer.py`. Existing user configs contain these exact lines. With new marker text, the merge does not find the old block and adds a second block.
+- Keep `dependencies = []` in `pyproject.toml`. The tool uses the standard library only, with `urllib` for HTTP.
+- Tests must not reach the network or read the real home directory. Mock `urllib`, and use `tmp_path` or a patched `Path.home`.
+- Use placeholder data in examples and tests: account IDs such as `111111111111`, `example.com` addresses, and fake start URLs. Never commit real account IDs, start URLs, or tokens.
+- The version comes from git tags through `hatch-vcs`. Do not add a version string. A pushed `v*.*.*` tag publishes a GitHub Release, so ask the user before you push a tag.
