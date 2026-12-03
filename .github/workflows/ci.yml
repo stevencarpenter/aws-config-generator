@@ -37,7 +37,7 @@ jobs:
         run: uv sync --group dev
 
       - name: Check that each CLAUDE.md is a symlink to AGENTS.md
-        run: git ls-files -z | while IFS= read -r -d '' f; do case "${f##*/}" in CLAUDE.md) [ "$(readlink "$f")" = AGENTS.md ] || { echo "$f must be a symlink to AGENTS.md"; exit 1; };; esac; done
+        run: git ls-files -z | while IFS= read -r -d '' f; do case "${f##*/}" in CLAUDE.md) [ "$(readlink "$f")" = AGENTS.md ] && [ -f "$f" ] || { echo "$f must be a symlink to AGENTS.md"; exit 1; };; esac; done
 
       - name: Lint (ruff check)
         run: uv run ruff check src tests
