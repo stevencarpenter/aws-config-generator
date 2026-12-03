@@ -21,7 +21,7 @@ These four commands define a passing change. After the install they finish in un
 
 ## Rules
 
-- Do not run `aws-config-gen` itself. A run with a generator config, including `--dry-run`, reads the real SSO token cache and, with a valid token, calls the live AWS Identity Center API. A run a run without `--dry-run` or `--config` rewrites the real `~/.aws/config`. Use `tests/test_integration.py`, which runs `cli()` against a mocked API.
+- Do not run `aws-config-gen` itself. A run with a generator config, including `--dry-run`, reads the real SSO token cache and, with a valid token, calls the live AWS Identity Center API. A run without `--dry-run` or `--config` rewrites the real `~/.aws/config`. Use `tests/test_integration.py`, which runs `cli()` against a mocked API.
 - Do not change `BEGIN_MARKER` or `END_MARKER` in `config_writer.py`. Existing user configs contain these exact lines, and the merge matches them exactly.
 - Keep `dependencies = []` in `pyproject.toml`. The tool uses the standard library only, with `urllib` for HTTP.
 - Tests must not reach the network or read the real home directory. Mock `urllib`, and use `tmp_path` or a patched `Path.home`.
